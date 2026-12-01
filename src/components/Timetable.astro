@@ -6,6 +6,7 @@ import Icon from './Icon.astro';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { projectUrl, roleLabel } from '../lib/projects.js';
+import { tagLabel, searchText } from '../lib/tags.js';
 
 const { projects, caption, thumbs = false } = Astro.props;
 ---
@@ -22,25 +23,26 @@ const { projects, caption, thumbs = false } = Astro.props;
     </thead>
     <tbody>
       {projects.map((project) => {
-        const { title, tagline, role, year, period, url, repo, image, alt, stack } = project.data;
+        const { title, tagline, role, year, period, url, repo, image, alt, stack, tags } = project.data;
         const href = projectUrl(project);
         return (
-          <tr>
+          <tr data-search={searchText(project)} data-tags={tags.join(' ')}>
             <td class="year nums" data-label="Year">{period || year}</td>
             <th scope="row" class="name">
               {thumbs && (
                 <a class="window thumb" href={href} tabindex="-1" aria-hidden="true">
-                  {image ? <Image src={image} alt={alt || ''} widths={[200, 400]} sizes="12rem" /> : <span class="no-shot">{title}</span>}
+                  {image ? <Image src={image} alt={alt || ''} widths={[400, 800, 1200]} sizes="(max-width: 760px) 100vw, 22rem" /> : <span class="no-shot">{title}</span>}
                 </a>
               )}
               <span class="what">
                 <a class="paint-plain" href={href}>{title}</a>
                 <span class="tagline">{roleLabel(role) ? `${roleLabel(role)} · ` : ''}{tagline}</span>
+                {tags.length > 0 && <span class="tags">{tags.map((t) => <span class="tag">{tagLabel(t)}</span>)}</span>}
               </span>
             </th>
             <td class="tools" data-label="Built with">{stack.slice(0, 4).join(' · ')}{stack.length > 4 && ` · +${stack.length - 4}`}</td>
             <td class="go">
-              <a href={href}>Case study</a>
+              <a class="view-btn" href={href}>View</a>
               {url && <a href={url} target="_blank" rel="noopener">Live <Icon icon={faArrowUpRightFromSquare} /><span class="visually-hidden"> ({title})</span></a>}
               {repo && <a href={repo} target="_blank" rel="noopener"><Icon icon={faGithub} /> Code<span class="visually-hidden"> for {title}</span></a>}
             </td>
@@ -132,6 +134,21 @@ const { projects, caption, thumbs = false } = Astro.props;
     font-size: 0.95rem;
   }
 
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+  }
+
+  .tag {
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--band) 14%, transparent);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
   .tools {
     width: 30%;
     color: var(--board-muted);
@@ -166,9 +183,13 @@ const { projects, caption, thumbs = false } = Astro.props;
     font-size: 0.8em;
   }
 
+  .thumbs .name {
+    flex-direction: column;
+  }
+
   .thumb {
     flex: none;
-    width: 7.5rem;
+    width: min(100%, 22rem);
     padding: 0.3rem;
     border-radius: 10px;
   }
@@ -238,8 +259,37 @@ const { projects, caption, thumbs = false } = Astro.props;
       margin-top: 0;
     }
 
-    .thumb {
-      width: 5.5rem;
+    .thumbs .name {
+      flex-direction: column;
     }
+
+    .thumb {
+      width: 100%;
+    }
+  }
+
+  .go .view-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: 100% !important;
+    padding: 0.85rem 1rem;
+    border-radius: 6px;
+    background: var(--band);
+    color: var(--band-ink) !important;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none !important;
+    transition: filter 0.2s ease;
+  }
+
+  .go .view-btn:hover {
+    filter: brightness(1.15);
+  }
+
+  .go .view-btn + a {
+    margin-top: 0.6rem;
   }
 </style>

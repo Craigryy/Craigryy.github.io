@@ -11,6 +11,8 @@ stack:
   - Poetry
   - CLI
 order: 7
+tags:
+  - devops
 ---
 
 A command line tool for organising folders, using the SQLAlchemy ORM to map its objects to a SQL database.

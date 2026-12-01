@@ -43,7 +43,7 @@ const shown = 6;
       </ol>
     )}
     <div class="links">
-      <a class="btn btn-sm" href={href}>{forSale ? 'Watch the demo' : 'Read the case study'} <Icon icon={faArrowRight} /></a>
+      <a class="btn btn-sm view-btn" href={href}>View <Icon icon={faArrowRight} /></a>
       {buy && <a class="out wa" href={buy} target="_blank" rel="noopener"><Icon icon={faWhatsapp} /> Get this website<span class="visually-hidden"> ({title})</span></a>}
       {url && <a class="out" href={url} target="_blank" rel="noopener">Live site <Icon icon={faArrowUpRightFromSquare} /><span class="visually-hidden"> ({title})</span></a>}
       {repo && <a class="out" href={repo} target="_blank" rel="noopener"><Icon icon={faGithub} /> Code<span class="visually-hidden"> for {title}</span></a>}
@@ -205,5 +205,11 @@ const shown = 6;
       grid-row: 2;
       margin: -2rem 0.75rem 0;
     }
+  }
+
+  .view-btn {
+    min-width: 12rem;
+    justify-content: center;
+    border-radius: 6px;
   }
 </style>

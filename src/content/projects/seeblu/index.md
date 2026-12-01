@@ -22,6 +22,8 @@ stack:
 featured: true
 order: 1
 draft: false
+tags:
+  - social
 ---
 
 SeeBlu is a meet-and-connect platform. People choose what they're there for (friendship, a relationship,

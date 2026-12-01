@@ -3,6 +3,7 @@ title: Rivelle
 tagline: "A dark red online banking website and app for a credit union, on laptop and phone"
 year: 2026
 image: cover.jpg
+figma: figma.jpg
 alt: "Rivelle online banking on a laptop and a phone, with the Craig Digital watermark."
 video: work/rivelle.mp4
 videoLaptop: work/rivelle-laptop.mp4
@@ -34,6 +35,8 @@ stack:
 featured: false
 order: 8
 draft: false
+tags:
+  - online-banking
 ---
 
 A ready-made online banking website for a credit union or a small bank, in a dark red theme. It works on a laptop and on a phone.

@@ -12,6 +12,8 @@ stack:
   - EFS
   - GitHub Actions
 order: 5
+tags:
+  - devops
 ---
 
 A containerised Django REST service, with the AWS infrastructure behind it written as code.

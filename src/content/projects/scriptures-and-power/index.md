@@ -23,6 +23,8 @@ stack:
   - JavaScript
 featured: true
 order: 4
+tags:
+  - publishing
 ---
 
 A Christian publishing site, built and run by a team of two. I'm one of its two developers: I've designed pages, built

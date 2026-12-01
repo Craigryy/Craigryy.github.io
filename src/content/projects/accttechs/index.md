@@ -28,6 +28,8 @@ review:
 featured: true
 order: 3
 draft: false
+tags:
+  - e-commerce
 ---
 
 AcctTechs is an online store for digital accounts and services. Customers browse by category, pay with Kora in

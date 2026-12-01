@@ -23,6 +23,8 @@ stack:
 featured: true
 order: 6
 draft: false
+tags:
+  - e-commerce
 ---
 
 Owodex lets people turn gift cards into cash, or buy cards for services like Amazon, Apple, Steam, PlayStation and

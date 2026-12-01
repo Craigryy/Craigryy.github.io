@@ -3,6 +3,7 @@ title: DigiSwap
 tagline: "A Web3 crypto wallet and swap app with live charts, in light and dark mode"
 year: 2026
 image: cover.jpg
+figma: figma.jpg
 alt: "Three phone screens of DigiSwap: the wallet, connect a wallet and the markets, with the Craig Digital watermark."
 video: work/digiswap.mp4
 forSale: true
@@ -30,8 +31,11 @@ stack:
   - Web3 wallet connect
   - Live charts
 featured: false
-order: 10
+order: 0
 draft: false
+tags:
+  - crypto
+  - investment
 ---
 
 A ready-made Web3 platform for buying, holding and swapping crypto, with charts in the style of TradingView.

@@ -71,6 +71,7 @@ collections:
         widget: image
         required: false
         hint: Any size; it is resized when the site builds. Wide (16:10) looks best. Without one the card shows the project name.
+      - { label: Figma board (all screens), name: figma, widget: image, required: false, hint: One wide image with every screen side by side. Shown as the Figma view on the project page. }
       - label: Screenshot description
         name: alt
         widget: string
@@ -88,6 +89,7 @@ collections:
       - { label: Phone demo video, name: video, widget: string, required: false, hint: 'A file in public/, e.g. work/app.mp4, with a poster work/app.jpg next to it.' }
       - { label: Laptop demo video, name: videoLaptop, widget: string, required: false, hint: 'A file in public/, e.g. work/app-laptop.mp4, with a poster work/app-laptop.jpg next to it.' }
       - { label: For sale (show WhatsApp button), name: forSale, widget: boolean, default: false, required: false, hint: Ready-made website clients can buy. Shows a Get this website button that opens WhatsApp. }
+      - { label: Tags, name: tags, widget: select, multiple: true, required: false, options: [{label: Crypto, value: crypto}, {label: Investment, value: investment}, {label: Online banking, value: online-banking}, {label: E-commerce, value: e-commerce}, {label: Shipping & logistics, value: shipping}, {label: Marketplace, value: marketplace}, {label: Social app, value: social}, {label: Publishing, value: publishing}, {label: Web app, value: web-app}, {label: DevOps & tools, value: devops}], hint: Used by the search on the Projects page and for Similar projects. }
       - label: Built with
         name: stack
         widget: list
@@ -232,8 +234,7 @@ collections:
             required: false
             summary: '{{name}}'
             fields:
-              - { label: Name, name: name, widget: string, hint: Used in page titles and what Google reads. }
-          - { label: Name shown on the page, name: displayName, widget: string, required: false, hint: 'What visitors see (header, hero, badge, footer). Leave empty to show Name.' }
+              - { label: Name, name: name, widget: string }
               - { label: Job title and company, name: role, widget: string }
               - { label: Context, name: context, widget: string, required: false, hint: 'e.g. "Internship · Nigeria · Nov 2021 – Feb 2023"' }
 

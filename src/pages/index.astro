@@ -9,7 +9,7 @@ import Writing from '../components/Writing.astro';
 import Contact from '../components/Contact.astro';
 import AnimePanel from '../components/AnimePanel.astro';
 import Icon from '../components/Icon.astro';
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import profile from '../data/profile.json';
 import { getProjects, titlesOf } from '../lib/projects.js';
 import { url, absolute } from '../lib/url.js';
@@ -47,7 +47,14 @@ const schema = graph(
           <h2 id="work-title" class="paint">Things I’ve shipped</h2>
           <p>Live products, and the side projects that taught me how to build them.</p>
         </div>
-        <a class="text-link" href={url('projects/')}>More projects <Icon icon={faArrowRight} /></a>
+        <div class="work-links">
+          <form class="mini-search" action={url('projects/')} method="get" role="search">
+            <Icon icon={faMagnifyingGlass} />
+            <label class="visually-hidden" for="home-q">Search projects</label>
+            <input id="home-q" type="search" name="q" placeholder="Search crypto, banking, shipping…" enterkeyhint="search" />
+          </form>
+          <a class="text-link" href={url('projects/')}>More projects <Icon icon={faArrowRight} /></a>
+        </div>
       </div>
       <ol class="featured">
         {featured.map((project, index) => (
@@ -100,6 +107,48 @@ const schema = graph(
 </script>
 
 <style>
+  .work-links {
+    display: grid;
+    justify-items: end;
+    gap: 0.7rem;
+  }
+
+  .mini-search {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: min(100%, 20rem);
+    padding: 0 0.9rem;
+    border: 2px solid var(--ground-ink);
+    border-radius: 999px;
+  }
+
+  .mini-search:focus-within {
+    border-color: var(--band);
+  }
+
+  .mini-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  @media (max-width: 760px) {
+    .work-links {
+      justify-items: start;
+      width: 100%;
+    }
+
+    .mini-search {
+      width: 100%;
+    }
+  }
+
   #work {
     padding-top: clamp(3.5rem, 7vw, 5.5rem);
   }

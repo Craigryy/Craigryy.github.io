@@ -3,6 +3,7 @@ title: Halvorn
 tagline: "A light, simple banking app for dollar and euro accounts, transfers and live support"
 year: 2026
 image: cover.jpg
+figma: figma.jpg
 alt: "Three phone screens of the Halvorn banking app, with the Craig Digital watermark."
 video: work/halvorn.mp4
 forSale: true
@@ -23,6 +24,8 @@ stack:
 featured: false
 order: 11
 draft: false
+tags:
+  - online-banking
 ---
 
 A ready-made banking app in a clean light theme, for dollar and euro accounts.

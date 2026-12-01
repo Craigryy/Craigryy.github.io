@@ -3,6 +3,7 @@ title: Corvanta
 tagline: "A shipping and parcel tracking website for moving goods between the US and Europe"
 year: 2026
 image: cover.jpg
+figma: figma.jpg
 alt: "Corvanta shipping website on a laptop and a phone, with the Craig Digital watermark."
 video: work/corvanta.mp4
 videoLaptop: work/corvanta-laptop.mp4
@@ -32,6 +33,8 @@ stack:
 featured: false
 order: 9
 draft: false
+tags:
+  - shipping
 ---
 
 A ready-made website for a shipping or logistics company: parcels, pallets and full containers between the United States and Europe.

@@ -23,6 +23,8 @@ stack:
 featured: true
 order: 2
 draft: false
+tags:
+  - marketplace
 ---
 
 Kinomos helps people discover businesses and the community around them. I created it and built it end to end, from the

@@ -14,6 +14,8 @@ stack:
   - Bootstrap
   - JavaScript
 order: 4
+tags:
+  - web-app
 ---
 
 A Docker-containerised Django app for editing photos in the browser.

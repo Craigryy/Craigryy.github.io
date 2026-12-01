@@ -12,6 +12,8 @@ stack:
   - PostgreSQL
   - Bootstrap
 order: 6
+tags:
+  - web-app
 ---
 
 A book inventory app with a React front end and a Flask REST API.

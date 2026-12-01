@@ -23,6 +23,9 @@ stack:
 featured: true
 order: 7
 draft: false
+tags:
+  - investment
+  - crypto
 ---
 
 An investing app for people who want one place to hold dollars, follow the market and put money into plans.

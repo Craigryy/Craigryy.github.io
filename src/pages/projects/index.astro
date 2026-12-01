@@ -1,12 +1,22 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Timetable from '../../components/Timetable.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
 import profile from '../../data/profile.json';
 import { getProjects, projectPath } from '../../lib/projects.js';
 import { absolute } from '../../lib/url.js';
+import Icon from '../../components/Icon.astro';
+import { faMagnifyingGlass, faXmark, faClockRotateLeft } from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { TAGS } from '../../lib/tags.js';
+import { whatsappLink } from '../../lib/whatsapp.js';
 import { graph, person, breadcrumbs, personId } from '../../lib/schema.js';
 
 const projects = await getProjects();
+// Only tags that at least one project uses, with how many.
+const tagCounts = Object.keys(TAGS)
+  .map((key) => ({ key, label: TAGS[key], count: projects.filter((p) => p.data.tags.includes(key)).length }))
+  .filter((t) => t.count > 0);
+const ask = whatsappLink('Hi Craig Digital, I need a website. Can you build it for me?');
 const { city, country } = profile.location;
 const title = `Projects · ${profile.name}, ${profile.role.toLowerCase()} in ${city}`;
 const description = `A selection of web apps and tools built by ${profile.name}, a ${profile.role.toLowerCase()} in ${city}, ${country}: ${projects.map((p) => p.data.title).join(', ')}.`;
@@ -31,12 +41,335 @@ const schema = graph(await person(), breadcrumbs([['Home', ''], ['Projects', 'pr
           <p>A selection of my projects. Open any of them for the full story: what it does, how I built it and where it runs.</p>
         </div>
       </div>
-      <Timetable projects={projects} caption="Selected projects" thumbs />
+      <div class="finder" data-finder>
+        <label class="search">
+          <Icon icon={faMagnifyingGlass} />
+          <span class="visually-hidden">Search projects</span>
+          <input type="search" name="q" placeholder="Search: crypto, banking, shipping, store…" autocomplete="off" enterkeyhint="search" data-q />
+          <button type="button" class="clear" aria-label="Clear search" data-clear hidden><Icon icon={faXmark} /></button>
+        </label>
+        <div class="recent" data-recent hidden>
+          <span class="recent-title"><Icon icon={faClockRotateLeft} /> Recent</span>
+          <div class="recent-list" data-recent-list></div>
+          <button type="button" class="recent-wipe" data-wipe>Clear</button>
+        </div>
+        <div class="chips" role="group" aria-label="Filter by tag">
+          <button type="button" class="chip" aria-pressed="true" data-tag="">All <span>{projects.length}</span></button>
+          {tagCounts.map((t) => <button type="button" class="chip" aria-pressed="false" data-tag={t.key} data-label={t.label}>{t.label} <span>{t.count}</span></button>)}
+        </div>
+        <p class="count" aria-live="polite" data-count></p>
+      </div>
+      <ProjectGrid projects={projects} />
+      <div class="none" data-none hidden>
+        <p><strong>Nothing like that here yet.</strong> I can still build it for you.</p>
+        {ask && <a class="btn" href={ask} target="_blank" rel="noopener"><Icon icon={faWhatsapp} /> Tell me what you need on WhatsApp</a>}
+      </div>
     </div>
   </section>
 </Base>
 
+<script>
+  // Search and tag filter for the projects list, with the last few searches kept on this device.
+  const KEY = 'cd-recent-searches';
+  const finder = document.querySelector<HTMLElement>('[data-finder]');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+  if (finder) {
+    const q = finder.querySelector<HTMLInputElement>('[data-q]')!;
+    const clear = finder.querySelector<HTMLElement>('[data-clear]')!;
+    const chips = [...finder.querySelectorAll<HTMLButtonElement>('[data-tag]')];
+    const count = finder.querySelector<HTMLElement>('[data-count]')!;
+    const none = document.querySelector<HTMLElement>('[data-none]');
+    const recentBox = finder.querySelector<HTMLElement>('[data-recent]')!;
+    const recentList = finder.querySelector<HTMLElement>('[data-recent-list]')!;
+    let tag = '';
+
+    const load = (): string[] => {
+      try {
+        const list = JSON.parse(localStorage.getItem(KEY) || '[]');
+        return Array.isArray(list) ? list.filter((t) => typeof t === 'string') : [];
+      } catch {
+        return [];
+      }
+    };
+    const save = (list: string[]) => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(list));
+      } catch {
+        /* storage blocked: recent searches just won't be kept */
+      }
+    };
+    const remember = (text: string) => {
+      const term = (corrected || text).trim();
+      if (term.length < 2) return;
+      save([term, ...load().filter((t) => t.toLowerCase() !== term.toLowerCase())].slice(0, 6));
+      drawRecent();
+    };
+    const setTag = (key: string) => {
+      tag = key;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.tag || '') === key)));
+    };
+    // Spelling slips: "cryto" still finds "crypto", "shiping" finds "shipping", "bankin" finds "banking".
+    const dist = (a: string, b: string) => {
+      const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        let prev = row[0];
+        row[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const keep = row[j];
+          row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+          prev = keep;
+        }
+      }
+      return row[b.length];
+    };
+    const allowed = (w: string) => (w.length <= 3 ? 0 : w.length <= 5 ? 1 : 2);
+    const vocab = [...new Set(rows.flatMap((r) => (r.dataset.search || '').split(/[^\p{L}\p{N}]+/u)).filter((t) => t.length > 2))];
+    // The word as typed if it appears anywhere, else the closest real word within the allowed slips, else null.
+    const fix = (w: string): string | null => {
+      if (rows.some((r) => (r.dataset.search || '').includes(w))) return w;
+      let best: string | null = null;
+      let bestD = allowed(w) + 1;
+      for (const t of vocab) {
+        const d = Math.min(dist(w, t), t.length > w.length ? dist(w, t.slice(0, w.length)) : Infinity);
+        if (d < bestD) {
+          bestD = d;
+          best = t;
+        }
+      }
+      return best;
+    };
+    let corrected = '';
+
+    const apply = () => {
+      const typed = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const fixed = typed.map(fix);
+      const words = fixed.map((f, i) => f || typed[i]);
+      corrected = typed.length && fixed.every(Boolean) && words.join(' ') !== typed.join(' ') ? words.join(' ') : '';
+      let shown = 0;
+      rows.forEach((row) => {
+        const text = row.dataset.search || '';
+        const tags = (row.dataset.tags || '').split(' ');
+        const ok = (!tag || tags.includes(tag)) && words.every((w) => text.includes(w));
+        row.hidden = !ok;
+        if (ok) shown++;
+      });
+      clear.hidden = !q.value;
+      count.textContent = words.length || tag ? `${shown} of ${rows.length} projects` : '';
+      if (corrected && shown) count.textContent = `Showing results for “${corrected}” · ${count.textContent}`;
+      if (none) none.hidden = shown > 0;
+      const url = new URL(location.href);
+      if (q.value) url.searchParams.set('q', q.value);
+      else url.searchParams.delete('q');
+      if (tag) url.searchParams.set('tag', tag);
+      else url.searchParams.delete('tag');
+      history.replaceState(null, '', url);
+    };
+    const drawRecent = () => {
+      const list = load();
+      recentBox.hidden = list.length === 0;
+      recentList.replaceChildren(
+        ...list.map((term) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'recent-item';
+          b.textContent = term;
+          b.addEventListener('click', () => {
+            const chip = chips.find((c) => c.dataset.label === term);
+            if (chip) {
+              q.value = '';
+              setTag(chip.dataset.tag || '');
+            } else {
+              q.value = term;
+              setTag('');
+            }
+            apply();
+            remember(term);
+          });
+          return b;
+        }),
+      );
+    };
+
+    let timer = 0;
+    q.addEventListener('input', () => {
+      apply();
+      clearTimeout(timer);
+      timer = window.setTimeout(() => remember(q.value), 1500);
+    });
+    q.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        remember(q.value);
+        q.blur();
+      }
+    });
+    clear.addEventListener('click', () => {
+      q.value = '';
+      apply();
+      q.focus();
+    });
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        setTag(c.dataset.tag || '');
+        q.value = '';
+        apply();
+        if (c.dataset.label) remember(c.dataset.label);
+      }),
+    );
+    finder.querySelector('[data-wipe]')?.addEventListener('click', () => {
+      save([]);
+      drawRecent();
+    });
+
+    const params = new URLSearchParams(location.search);
+    q.value = params.get('q') || '';
+    const fromUrl = params.get('tag') || '';
+    setTag(chips.some((c) => c.dataset.tag === fromUrl) ? fromUrl : '');
+    drawRecent();
+    apply();
+  }
+</script>
+
 <style>
+  .finder {
+    display: grid;
+    gap: 0.9rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0 1rem;
+    border: 2px solid var(--ground-ink);
+    border-radius: 999px;
+    background: var(--ground);
+  }
+
+  .search:focus-within {
+    border-color: var(--band);
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.85rem 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.05rem;
+  }
+
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .clear {
+    display: grid;
+    place-items: center;
+    padding: 0.3rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .clear[hidden],
+  .recent[hidden],
+  .none[hidden] {
+    display: none;
+  }
+
+  .recent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .recent-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    opacity: 0.75;
+  }
+
+  .recent-list {
+    display: contents;
+  }
+
+  .recent :global(.recent-item),
+  .recent-wipe {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--ground-ink) 25%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .recent-wipe {
+    border: 0;
+    text-decoration: underline;
+    opacity: 0.7;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    padding: 0.45rem 0.95rem;
+    border: 2px solid var(--ground-ink);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+
+  .chip span {
+    opacity: 0.6;
+    font-weight: 500;
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--band);
+    background: var(--band);
+    color: var(--band-ink);
+  }
+
+  .count {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.75;
+  }
+
+  .count:empty {
+    display: none;
+  }
+
+  .none {
+    display: grid;
+    justify-items: start;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+  }
+
+  :global([data-search][hidden]) {
+    display: none !important;
+  }
+
   h1 {
     font-size: clamp(2.5rem, 6.5vw, 4.5rem);
   }

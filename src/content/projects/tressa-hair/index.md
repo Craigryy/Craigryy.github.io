@@ -23,6 +23,8 @@ stack:
 featured: true
 order: 5
 draft: false
+tags:
+  - e-commerce
 ---
 
 Tressa is a storefront for a hair brand that sells wigs and bundles. It is designed for the phone first, because
