@@ -25,6 +25,8 @@ const projects = defineCollection({
       image: z.preprocess(blank, image().optional()), // the screenshot, next to index.md
       alt: optionalText,
       video: optionalText, // a phone screen recording in public/ (e.g. work/app.mp4), with a poster of the same name as .jpg
+      videoLaptop: optionalText, // a laptop/desktop screen recording in public/ (e.g. work/app-laptop.mp4), poster of the same name as .jpg
+      forSale: z.boolean().default(false), // a ready-made website clients can buy: shows a WhatsApp "Get this website" button
       // More screenshots (desktop, phone…), shown on the project's own page.
       gallery: z.array(z.object({ image: image(), caption: optionalText })).default([]),
       stack: z.array(z.string()).default([]),

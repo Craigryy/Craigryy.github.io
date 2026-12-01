@@ -6,6 +6,10 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import profile from '../data/profile.json';
 import { url, absolute } from '../lib/url.js';
+import Icon from '../components/Icon.astro';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { whatsappLink } from '../lib/whatsapp.js';
+const chat = whatsappLink('Hi Craig Digital, I would like a website built.');
 
 const {
   title = profile.seo.title,
@@ -81,7 +85,33 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
           <slot />
         </main>
         <SiteFooter />
+        {chat && (
+          <a class="wa-float" href={chat} target="_blank" rel="noopener" aria-label="Chat with Craig Digital on WhatsApp"><Icon icon={faWhatsapp} /></a>
+        )}
       </>
     )}
   </body>
 </html>
+
+<style>
+  .wa-float {
+    position: fixed;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background: #1fa855;
+    color: #fff;
+    font-size: 1.9rem;
+    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45);
+    transition: transform 0.2s ease;
+  }
+
+  .wa-float:hover {
+    transform: scale(1.06);
+  }
+</style>

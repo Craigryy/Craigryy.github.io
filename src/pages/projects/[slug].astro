@@ -5,7 +5,8 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import { faArrowLeft, faArrowRight, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faGithub, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { whatsappLink, buyText } from '../../lib/whatsapp.js';
 import profile from '../../data/profile.json';
 import { getProjects, slugOf, projectUrl, projectPath, coverName, titleOf, roleLabel } from '../../lib/projects.js';
 import { url as siteUrl, absolute } from '../../lib/url.js';
@@ -21,7 +22,9 @@ export async function getStaticPaths() {
 
 const { project, next } = Astro.props;
 const { Content } = await render(project);
-const { title, tagline, role, year, period, url, repo, image, alt, video, stack, gallery, review } = project.data;
+const { title, tagline, role, year, period, url, repo, image, alt, video, videoLaptop, forSale, stack, gallery, review } = project.data;
+const buy = forSale ? whatsappLink(buyText(title)) : null;
+const poster = (file: string) => siteUrl(file.replace(/\.mp4$/, '.jpg'));
 const roleText = roleLabel(role) && titleOf(project);
 
 // Link previews (WhatsApp, LinkedIn, X) and Google get a 1200×630 crop of the screenshot.
@@ -48,8 +51,9 @@ const schema = graph(
         {roleText && <span>{roleText}</span>}
       </p>
       <p class="tagline">{tagline}</p>
-      {(url || repo) && (
+      {(url || repo || buy) && (
         <div class="actions">
+          {buy && <a class="btn btn-wa" href={buy} target="_blank" rel="noopener"><Icon icon={faWhatsapp} /> Get this website</a>}
           {url && <a class="btn" href={url} target="_blank" rel="noopener">Visit the live site <Icon icon={faArrowUpRightFromSquare} /></a>}
           {repo && <a class="btn btn-line" href={repo} target="_blank" rel="noopener"><Icon icon={faGithub} /> View the code</a>}
         </div>
@@ -66,21 +70,32 @@ const schema = graph(
       </figure>
     </div>
 
-    {video && (
-      <section class="container demo" aria-labelledby="demo-title">
-        <h2 id="demo-title" class="paint">On a phone</h2>
-        <div class="phone">
-          <video
-            src={siteUrl(video)}
-            poster={siteUrl(video.replace(/\.mp4$/, '.jpg'))}
-            muted
-            loop
-            playsinline
-            controls
-            preload="metadata"
-            aria-label={`${title} on a phone`}
-          ></video>
+    {(video || videoLaptop) && (
+      <section class="container demo protect" aria-labelledby="demo-title" data-demo>
+        <div class="demo-head">
+          <h2 id="demo-title" class="paint">Watch the demo</h2>
+          {video && videoLaptop && (
+            <div class="views" role="tablist" aria-label="Demo view">
+              <button type="button" role="tab" aria-selected="true" data-view="laptop">Laptop</button>
+              <button type="button" role="tab" aria-selected="false" data-view="phone">Phone</button>
+            </div>
+          )}
         </div>
+        {videoLaptop && (
+          <div class="laptop" data-pane="laptop">
+            <video src={siteUrl(videoLaptop)} poster={poster(videoLaptop)} muted loop playsinline controls preload="metadata"
+              controlslist="nodownload noplaybackrate" disablepictureinpicture aria-label={`${title} on a laptop`}></video>
+          </div>
+        )}
+        {video && (
+          <div class="phone" data-pane="phone" hidden={!!videoLaptop}>
+            <video src={siteUrl(video)} poster={poster(video)} muted loop playsinline controls preload="metadata"
+              controlslist="nodownload noplaybackrate" disablepictureinpicture aria-label={`${title} on a phone`}></video>
+          </div>
+        )}
+        {buy && (
+          <p class="demo-cta">Want this for your business? <a href={buy} target="_blank" rel="noopener"><Icon icon={faWhatsapp} /> Message me on WhatsApp for the price</a></p>
+        )}
       </section>
     )}
 
@@ -122,17 +137,23 @@ const schema = graph(
     {gallery.length > 0 && (
       <section class="container screens" aria-labelledby="screens-title">
         <h2 id="screens-title" class="paint">Screens</h2>
-        <div class="shots">
+        <div class:list={['shots', 'protect', { carousel: gallery.length > 3 }]} data-carousel={gallery.length > 3 ? '' : undefined}>
           {gallery.map((shot) => {
             const ratio = shot.image.width / shot.image.height;
             return (
               <figure class:list={{ portrait: ratio < 1 }} style={`flex: ${ratio.toFixed(3)} 1 0`}>
-                <div class="window"><Image src={shot.image} alt={shot.caption || `${title} screenshot`} widths={[480, 960, 1600]} sizes="(max-width: 820px) 100vw, 900px" /></div>
+                <div class="window"><Image draggable="false" src={shot.image} alt={shot.caption || `${title} screenshot`} widths={[480, 960, 1600]} sizes="(max-width: 820px) 100vw, 900px" /></div>
                 {shot.caption && <figcaption>{shot.caption}</figcaption>}
               </figure>
             );
           })}
         </div>
+        {gallery.length > 3 && (
+          <div class="car-nav">
+            <button type="button" data-step="-1" aria-label="Previous screen"><Icon icon={faArrowLeft} /></button>
+            <button type="button" data-step="1" aria-label="Next screen"><Icon icon={faArrowRight} /></button>
+          </div>
+        )}
       </section>
     )}
 
@@ -147,7 +168,156 @@ const schema = graph(
   </article>
 </Base>
 
+<script>
+  // Demo: switch laptop/phone; screens carousel arrows; discourage saving the watermarked media.
+  document.querySelectorAll('[data-demo]').forEach((demo) => {
+    const tabs = demo.querySelectorAll('[data-view]');
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        demo.querySelectorAll<HTMLElement>('[data-pane]').forEach((pane) => {
+          const on = pane.getAttribute('data-pane') === tab.getAttribute('data-view');
+          pane.hidden = !on;
+          const v = pane.querySelector('video');
+          if (v && on) v.play().catch(() => {});
+          else if (v) v.pause();
+        });
+      }),
+    );
+    const first = demo.querySelector<HTMLVideoElement>('[data-pane]:not([hidden]) video');
+    if (first && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? first.play().catch(() => {}) : first.pause())), { threshold: 0.4 }).observe(first);
+    }
+  });
+  document.querySelectorAll('[data-carousel]').forEach((track) => {
+    track.parentElement?.querySelectorAll('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => track.scrollBy({ left: Number(b.getAttribute('data-step')) * track.clientWidth * 0.8, behavior: 'smooth' })),
+    );
+  });
+  document.querySelectorAll('.protect').forEach((el) => el.addEventListener('contextmenu', (e) => e.preventDefault()));
+</script>
+
 <style>
+
+  .btn-wa {
+    --btn-bg: #1fa855;
+    --btn-ink: #ffffff;
+  }
+
+  .demo [hidden] {
+    display: none !important;
+  }
+
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .views {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ground-ink) 8%, transparent);
+  }
+
+  .views button {
+    padding: 0.5rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .views button[aria-selected='true'] {
+    background: var(--band);
+    color: var(--band-ink);
+  }
+
+  .laptop {
+    margin: 1.4rem auto 0;
+    max-width: 62rem;
+    padding: 0.7rem 0.7rem 1.4rem;
+    border-radius: 1.4rem 1.4rem 0.6rem 0.6rem;
+    background: var(--window, #1d1c1e);
+    box-shadow: 0 30px 50px -28px rgb(0 0 0 / 0.6), inset 0 0 0 2px rgb(255 255 255 / 0.08);
+  }
+
+  .laptop video {
+    display: block;
+    width: 100%;
+    border-radius: 0.8rem;
+    background: #000;
+  }
+
+  .demo video,
+  .shots img {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .demo-cta {
+    margin-top: 1.4rem;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .demo-cta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #1fa855;
+    font-weight: 800;
+  }
+
+  .shots.carousel {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0.5rem;
+  }
+
+  .shots.carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shots.carousel figure {
+    flex: 0 0 auto !important;
+    height: clamp(18rem, 52vw, 30rem);
+    scroll-snap-align: start;
+  }
+
+  .shots.carousel figure .window,
+  .shots.carousel figure img {
+    height: 100%;
+    width: auto;
+  }
+
+  .car-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+
+  .car-nav button {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
   .head {
     padding-top: clamp(2rem, 5vw, 3.5rem);
   }
@@ -409,11 +579,11 @@ const schema = graph(
       grid-column: 1 / -1;
     }
 
-    .shots {
+    .shots:not(.carousel) {
       flex-direction: column;
     }
 
-    .shots figure {
+    .shots:not(.carousel) figure {
       flex: none !important;
       width: 100%;
     }

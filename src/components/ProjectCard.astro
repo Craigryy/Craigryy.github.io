@@ -4,11 +4,13 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { faArrowRight, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faGithub, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { whatsappLink, buyText } from '../lib/whatsapp.js';
 import { projectUrl, coverName, titleOf, roleLabel } from '../lib/projects.js';
 
 const { project, flip = false, eager = false } = Astro.props;
-const { title, tagline, role, year, period, url, repo, image, alt, stack } = project.data;
+const { title, tagline, role, year, period, url, repo, image, alt, stack, forSale } = project.data;
+const buy = forSale ? whatsappLink(buyText(title)) : null;
 const href = projectUrl(project);
 const shown = 6;
 ---
@@ -41,7 +43,8 @@ const shown = 6;
       </ol>
     )}
     <div class="links">
-      <a class="btn btn-sm" href={href}>Read the case study <Icon icon={faArrowRight} /></a>
+      <a class="btn btn-sm" href={href}>{forSale ? 'Watch the demo' : 'Read the case study'} <Icon icon={faArrowRight} /></a>
+      {buy && <a class="out wa" href={buy} target="_blank" rel="noopener"><Icon icon={faWhatsapp} /> Get this website<span class="visually-hidden"> ({title})</span></a>}
       {url && <a class="out" href={url} target="_blank" rel="noopener">Live site <Icon icon={faArrowUpRightFromSquare} /><span class="visually-hidden"> ({title})</span></a>}
       {repo && <a class="out" href={repo} target="_blank" rel="noopener"><Icon icon={faGithub} /> Code<span class="visually-hidden"> for {title}</span></a>}
     </div>
@@ -170,6 +173,10 @@ const shown = 6;
     font-size: 0.95rem;
     text-decoration: underline;
     text-decoration-thickness: 2px;
+  }
+
+  .out.wa {
+    color: #1fa855;
   }
 
   .out:hover {

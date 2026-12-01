@@ -85,6 +85,9 @@ collections:
         fields:
           - { label: Screenshot, name: image, widget: image }
           - { label: Caption, name: caption, widget: string, required: false }
+      - { label: Phone demo video, name: video, widget: string, required: false, hint: 'A file in public/, e.g. work/app.mp4, with a poster work/app.jpg next to it.' }
+      - { label: Laptop demo video, name: videoLaptop, widget: string, required: false, hint: 'A file in public/, e.g. work/app-laptop.mp4, with a poster work/app-laptop.jpg next to it.' }
+      - { label: For sale (show WhatsApp button), name: forSale, widget: boolean, default: false, required: false, hint: Ready-made website clients can buy. Shows a Get this website button that opens WhatsApp. }
       - label: Built with
         name: stack
         widget: list
@@ -137,6 +140,7 @@ collections:
               - { label: Country, name: country, widget: string }
               - { label: Country code, name: countryCode, widget: string, hint: Two letters, e.g. NG }
           - { label: Email, name: email, widget: string }
+          - { label: WhatsApp number, name: whatsapp, widget: string, required: false, hint: 'International format, digits only, e.g. 2348012345678. Shows the floating WhatsApp button.' }
           - { label: CV (PDF), name: cv, widget: file, hint: Upload a new PDF to replace the CV behind every "Download CV" button. }
           - label: Social links
             name: socials
