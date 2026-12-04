@@ -33,38 +33,18 @@ const schema = graph(await person(), breadcrumbs([['Home', ''], ['Projects', 'pr
 });
 ---
 <Base title={title} description={description} schema={schema} stop="work">
-  <section class="section">
-    <div class="container">
-      <div class="section-sign">
-        <div>
-          <h1 class="paint">Some of what I’ve built</h1>
-          <p>A selection of my projects. Open any of them for the full story: what it does, how I built it and where it runs.</p>
-        </div>
-      </div>
+  <section class="container collection-layout">
+    <aside class="collection-side">
+      <h1>Projects <span>{projects.length}</span></h1>
       <div class="finder" data-finder>
-        <label class="search">
-          <Icon icon={faMagnifyingGlass} />
-          <span class="visually-hidden">Search projects</span>
-          <input type="search" name="q" placeholder="Search: crypto, banking, shipping, store…" autocomplete="off" enterkeyhint="search" data-q />
-          <button type="button" class="clear" aria-label="Clear search" data-clear hidden><Icon icon={faXmark} /></button>
-        </label>
-        <div class="recent" data-recent hidden>
-          <span class="recent-title"><Icon icon={faClockRotateLeft} /> Recent</span>
-          <div class="recent-list" data-recent-list></div>
-          <button type="button" class="recent-wipe" data-wipe>Clear</button>
-        </div>
-        <div class="chips" role="group" aria-label="Filter by tag">
-          <button type="button" class="chip" aria-pressed="true" data-tag="">All <span>{projects.length}</span></button>
-          {tagCounts.map((t) => <button type="button" class="chip" aria-pressed="false" data-tag={t.key} data-label={t.label}>{t.label} <span>{t.count}</span></button>)}
-        </div>
+        <label class="search"><Icon icon={faMagnifyingGlass} /><span class="visually-hidden">Search projects</span><input type="search" name="q" placeholder="Search projects" autocomplete="off" data-q /><button type="button" class="clear" aria-label="Clear search" data-clear hidden><Icon icon={faXmark}/></button></label>
+        <div class="recent" data-recent hidden><span class="recent-title">Recent</span><div class="recent-list" data-recent-list></div><button type="button" class="recent-wipe" data-wipe>Clear</button></div>
+        <div class="chips" role="group" aria-label="Filter projects"><button class="chip" type="button" aria-pressed="true" data-tag="">All projects <span>({projects.length})</span></button>{tagCounts.map(t=><button type="button" class="chip" aria-pressed="false" data-tag={t.key} data-label={t.label}>{t.label} <span>({t.count})</span></button>)}</div>
         <p class="count" aria-live="polite" data-count></p>
       </div>
-      <ProjectGrid projects={projects} />
-      <div class="none" data-none hidden>
-        <p><strong>Nothing like that here yet.</strong> I can still build it for you.</p>
-        {ask && <a class="btn" href={ask} target="_blank" rel="noopener"><Icon icon={faWhatsapp} /> Tell me what you need on WhatsApp</a>}
-      </div>
-    </div>
+      <a class="collection-contact" href={`mailto:${profile.email}`}>Have a project in mind?<br/><span>Let's talk.</span></a>
+    </aside>
+    <div class="collection-main reveal"><ProjectGrid projects={projects}/><div class="none" data-none hidden><p>No matching projects. Try a different search.</p><a class="btn" href={`mailto:${profile.email}`}>Tell me what you need</a></div></div>
   </section>
 </Base>
 
@@ -231,146 +211,5 @@ const schema = graph(await person(), breadcrumbs([['Home', ''], ['Projects', 'pr
 </script>
 
 <style>
-  .finder {
-    display: grid;
-    gap: 0.9rem;
-    margin-bottom: 1.4rem;
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0 1rem;
-    border: 2px solid var(--ground-ink);
-    border-radius: 999px;
-    background: var(--ground);
-  }
-
-  .search:focus-within {
-    border-color: var(--band);
-  }
-
-  .search input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.85rem 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 1.05rem;
-  }
-
-  .search input::-webkit-search-cancel-button {
-    display: none;
-  }
-
-  .clear {
-    display: grid;
-    place-items: center;
-    padding: 0.3rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-
-  .clear[hidden],
-  .recent[hidden],
-  .none[hidden] {
-    display: none;
-  }
-
-  .recent {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-  }
-
-  .recent-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-weight: 700;
-    opacity: 0.75;
-  }
-
-  .recent-list {
-    display: contents;
-  }
-
-  .recent :global(.recent-item),
-  .recent-wipe {
-    padding: 0.3rem 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--ground-ink) 25%, transparent);
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .recent-wipe {
-    border: 0;
-    text-decoration: underline;
-    opacity: 0.7;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .chip {
-    padding: 0.45rem 0.95rem;
-    border: 2px solid var(--ground-ink);
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: 700;
-    font-size: 0.92rem;
-    cursor: pointer;
-  }
-
-  .chip span {
-    opacity: 0.6;
-    font-weight: 500;
-  }
-
-  .chip[aria-pressed='true'] {
-    border-color: var(--band);
-    background: var(--band);
-    color: var(--band-ink);
-  }
-
-  .count {
-    margin: 0;
-    font-size: 0.9rem;
-    opacity: 0.75;
-  }
-
-  .count:empty {
-    display: none;
-  }
-
-  .none {
-    display: grid;
-    justify-items: start;
-    gap: 0.8rem;
-    margin-top: 1.2rem;
-  }
-
-  :global([data-search][hidden]) {
-    display: none !important;
-  }
-
-  h1 {
-    font-size: clamp(2.5rem, 6.5vw, 4.5rem);
-  }
+.collection-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:60px;padding-top:60px;padding-bottom:80px;min-height:75vh}.collection-side{position:sticky;top:60px;align-self:start}.collection-side h1{font-size:16px;line-height:1.4;letter-spacing:-.2px}.collection-side h1 span{color:var(--ground-muted);font-weight:400}.finder{display:grid;gap:18px;margin-top:24px}.search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ground-rule);padding:8px 0}.search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ground-ink);font-size:14px}.clear{border:0;background:transparent;padding:4px}.chips{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.chip{border:0;border-left:1px solid transparent;background:transparent;color:var(--ground-muted);padding:0 0 0 8px;font:inherit;font-size:13px;transition:color .2s,transform .2s var(--ease)}.chip[aria-pressed=true]{border-color:#d343f7;color:var(--ground-ink);transform:translateX(7px)}.chip:hover{color:var(--ground-ink)}.chip span{opacity:.55}.count{font-size:12px}.count:empty{display:none}.recent{font-size:12px;display:flex;flex-wrap:wrap;gap:6px}.recent-list{display:contents}.recent-wipe,.recent :global(.recent-item){border:1px solid var(--ground-rule);border-radius:20px;padding:3px 8px;background:transparent;color:inherit;font:inherit}.recent-title{width:100%}.collection-contact{display:block;margin-top:40px;font-size:13px}.collection-contact span{text-decoration:underline;color:var(--ground-ink);text-underline-offset:4px}.none{padding:40px 0;display:grid;gap:20px;justify-items:start}@media(max-width:960px){.collection-layout{grid-template-columns:190px minmax(0,1fr);gap:24px}}@media(max-width:700px){.collection-layout{display:block;padding-top:40px}.collection-side{position:static}.chips{flex-direction:row;overflow:auto;padding:4px 0 12px;gap:16px}.chip{white-space:nowrap;padding-left:0}.chip[aria-pressed=true]{transform:none;border-left:0;border-bottom:1px solid #d343f7}.collection-contact{display:none}.finder{gap:14px;margin:16px 0 24px}.collection-side h1{font-size:20px}}
 </style>

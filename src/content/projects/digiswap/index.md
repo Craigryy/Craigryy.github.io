@@ -2,39 +2,11 @@
 title: DigiSwap
 tagline: "A Web3 platform to trade, swap and hold crypto, with live charts, wallet connect and light and dark mode"
 year: 2026
-image: cover.jpg
-figma: figma.jpg
-alt: "DigiSwap on a laptop and a phone, with the Craig Digital watermark."
-video: work/digiswap.mp4
-videoLaptop: work/digiswap-laptop.mp4
+image: current.jpg
+alt: "The current DigiSwap home page, recorded directly from the running website."
+video: work/digiswap-current-phone.mp4
+videoLaptop: work/digiswap-current.mp4
 forSale: true
-gallery:
-  - image: shot-01.jpg
-    caption: "Laptop: home page"
-  - image: shot-02.jpg
-    caption: "Laptop: markets section"
-  - image: shot-03.jpg
-    caption: "Laptop: log in"
-  - image: shot-04.jpg
-    caption: "Laptop: dashboard"
-  - image: shot-05.jpg
-    caption: "Laptop: light mode"
-  - image: shot-06.jpg
-    caption: "Phone: wallet home"
-  - image: shot-07.jpg
-    caption: "Phone: pay with"
-  - image: shot-08.jpg
-    caption: "Phone: wallet"
-  - image: shot-09.jpg
-    caption: "Phone: scan to connect"
-  - image: shot-10.jpg
-    caption: "Phone: connect a wallet"
-  - image: shot-11.jpg
-    caption: "Phone: transfer"
-  - image: shot-12.jpg
-    caption: "Phone: markets and profile"
-  - image: shot-13.jpg
-    caption: "Phone: light mode"
 stack:
   - HTML
   - CSS
@@ -42,7 +14,7 @@ stack:
   - Web3 wallet connect
   - Live charts
 featured: false
-order: 0
+order: 10
 draft: false
 tags:
   - crypto

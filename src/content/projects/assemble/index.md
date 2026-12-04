@@ -10,7 +10,8 @@ stack:
   - SQLAlchemy
   - Poetry
   - CLI
-order: 7
+featured: false
+order: 17
 tags:
   - devops
 ---

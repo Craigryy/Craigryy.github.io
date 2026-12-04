@@ -13,7 +13,8 @@ stack:
   - Render
   - Bootstrap
   - JavaScript
-order: 4
+featured: false
+order: 14
 tags:
   - web-app
 ---

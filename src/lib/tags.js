@@ -1,5 +1,6 @@
 // The tags a project can have. Change the labels here; the keys are what index.md (and the admin) store.
 export const TAGS = {
+  api: 'APIs',
   crypto: 'Crypto',
   investment: 'Investment',
   'online-banking': 'Online banking',

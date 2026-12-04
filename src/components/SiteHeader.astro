@@ -1,333 +1,289 @@
 ---
-// The route board: always charcoal, lit letters. The stop you're on is lit and the rest are ghosted; on the home page
-// the lit stop follows the section you're reading.
+// The dock: a small dark bar fixed to the bottom of the screen. Pages on the left, ways to reach me and the
+// day / night switch on the right. The page you're on wears a pill.
 import Icon from './Icon.astro';
-import Clover from './Clover.astro';
-import { faMoon, faSun, faBars, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faHouse, faFolderOpen, faUser, faEnvelope, faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp, faXTwitter } from '@fortawesome/free-brands-svg-icons';
 import profile from '../data/profile.json';
 import { url } from '../lib/url.js';
+import { hasWhatsapp, whatsappLink } from '../lib/whatsapp.js';
 
-// `stop` lights one stop on pages that aren't the home page.
+// `stop` is still passed by the layout; it backs up the path check below.
 const { stop = '' } = Astro.props;
-const stops = [
-  { id: 'work', href: url('#work'), label: 'Work' },
-  { id: 'stack', href: url('#stack'), label: 'Stack' },
-  { id: 'journey', href: url('#journey'), label: 'Journey' },
-  { id: 'writing', href: url('#writing'), label: 'Writing' },
-  { id: 'about', href: url('about/'), label: 'About' },
+
+const trim = (path: string) => path.replace(/\/+$/, '') || '/';
+const here = trim(Astro.url.pathname);
+const home = trim(url());
+const isUnder = (path: string) => {
+  const p = trim(url(path));
+  return here === p || here.startsWith(`${p}/`);
+};
+
+const pages = [
+  { id: 'home', href: url(), label: 'Home', icon: faHouse, on: here === home },
+  { id: 'projects', href: url('projects/'), label: 'Projects', icon: faFolderOpen, on: isUnder('projects') || stop === 'work' },
+  { id: 'me', href: url('about/'), label: 'Me', icon: faUser, on: isUnder('about') || stop === 'about' },
 ];
+
+const x = profile.socials.find((s) => s.network === 'x' || s.network === 'twitter');
+const whatsapp = hasWhatsapp ? whatsappLink(`Hi ${profile.displayName || profile.name}, I found you through your website.`) : null;
+const contacts = [
+  whatsapp && { href: whatsapp, label: 'Chat on WhatsApp', icon: faWhatsapp, external: true },
+  x && { href: x.url, label: x.label, icon: faXTwitter, external: true },
+  profile.email && { href: `mailto:${profile.email}`, label: `Email ${profile.email}`, icon: faEnvelope, external: false },
+].filter(Boolean) as { href: string; label: string; icon: any; external: boolean }[];
 ---
-<header class="route-board">
-  <div class="container bar">
-    <a class="plate" href={url()} aria-label={`${(profile.displayName || profile.name)}, home`}>
-      <Clover size="1.55rem" />
-      <span class="plate-name">{(profile.displayName || profile.name)}</span>
-    </a>
+<nav class="dock" aria-label="Main">
+  <ul class="group">
+    {pages.map((p) => (
+      <li>
+        <a class:list={['item', 'page', { on: p.on }]} href={p.href} aria-current={p.on ? 'page' : undefined}>
+          <span class="glyph" aria-hidden="true"><Icon icon={p.icon} /></span>
+          <span class="label">{p.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 
-    <nav class="stops" aria-label="Main">
-      <ol>
-        {stops.map((s) => (
-          <li>
-            <a href={s.href} data-stop-link={s.id} class:list={{ lit: s.id === stop }} aria-current={s.id === stop ? 'page' : undefined}>
-              {s.label}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
+  <span class="rule" aria-hidden="true"></span>
 
-    <div class="controls">
-      <button class="round" type="button" data-theme-toggle aria-label="Switch between day and night colours">
-        <span class="moon"><Icon icon={faMoon} /></span>
-        <span class="sun"><Icon icon={faSun} /></span>
+  <ul class="group">
+    {contacts.map((c) => (
+      <li>
+        <a
+          class="item icon"
+          href={c.href}
+          aria-label={c.label}
+          title={c.label}
+          target={c.external ? '_blank' : undefined}
+          rel={c.external ? 'noopener me' : undefined}
+        >
+          <span class="glyph" aria-hidden="true"><Icon icon={c.icon} /></span>
+        </a>
+      </li>
+    ))}
+    <li>
+      <button class="item icon" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <span class="glyph moon" aria-hidden="true"><Icon icon={faMoon} /></span>
+        <span class="glyph sun" aria-hidden="true"><Icon icon={faSun} /></span>
       </button>
-      <a class="hire" href={url('#contact')}>Hire me</a>
-      <details class="menu" data-menu>
-        <summary class="round" aria-label="Menu">
-          <span class="open"><Icon icon={faBars} /></span>
-          <span class="close"><Icon icon={faXmark} /></span>
-        </summary>
-        <div class="menu-panel">
-          <ol>
-            {stops.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
-            <li><a href={url('#contact')}>Contact</a></li>
-          </ol>
-        </div>
-      </details>
-    </div>
-  </div>
-</header>
+    </li>
+  </ul>
+</nav>
 
 <script>
-  // Day / night colours: remembers the choice on this device.
-  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = dark ? 'light' : 'dark';
+  // Day / night: an explicit choice is remembered on this device; without one the device setting decides.
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+  const label = () => {
+    if (!toggle) return;
+    const text = isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+    toggle.setAttribute('aria-label', text);
+    toggle.title = text;
+  };
+
+  label();
+  system.addEventListener('change', () => {
+    let saved; try { saved = localStorage.getItem('theme'); } catch {}
+    if (saved !== 'light' && saved !== 'dark') root.dataset.theme = system.matches ? 'dark' : 'light';
+    label();
+  });
+
+  toggle?.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
     root.dataset.theme = next;
     try {
       localStorage.setItem('theme', next);
     } catch {}
+    label();
   });
-
-  // Phone menu: close it after a link is tapped, on Escape, or on a tap outside it.
-  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
-  if (menu) {
-    menu.addEventListener('click', (event) => {
-      if ((event.target as Element).closest('a')) menu.open = false;
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') menu.open = false;
-    });
-    document.addEventListener('click', (event) => {
-      if (!menu.contains(event.target as Node)) menu.open = false;
-    });
-  }
-
-  // On the home page, light the stop for the section you're reading.
-  const sections = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
-  if (sections.length) {
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-stop-link]')];
-    const light = (id: string) =>
-      links.forEach((a) => {
-        const on = a.dataset.stopLink === id;
-        a.classList.toggle('lit', on);
-        if (on) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (seen) light(seen.target.getAttribute('data-stop')!);
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    sections.forEach((s) => watcher.observe(s));
-  }
 </script>
 
 <style>
-  .route-board {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: var(--route);
-    color: #ffffff;
-    --focus: var(--route-lit);
+  .dock {
+    --dock-bg: #161617;
+    --dock-ink: #f3f2ef;
+    --dock-ink-strong: #f3f2ef;
+    --dock-hover: rgb(255 255 255 / 0.08);
+    --dock-on: rgb(255 255 255 / 0.14);
+    --dock-rule: rgb(255 255 255 / 0.14);
+
+    position: fixed;
+    inset-inline: 0;
+    bottom: 36px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    height: 40px;
+    margin-inline: auto;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--dock-bg);
+    color: var(--dock-ink);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06) inset,
+      0 12px 28px -10px rgb(0 0 0 / 0.45),
+      0 2px 6px -2px rgb(0 0 0 / 0.25);
+    animation: dock-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
   }
 
-  /* Night service: a burgundy rule under the board keeps it apart from the dark body. */
-  .route-board::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--route-accent);
-    opacity: 0;
-  }
-
-  :global(:root[data-theme='dark']) .route-board::after {
-    opacity: 1;
+  /* On the dark page the dock needs a visible edge to stay apart from the ground. */
+  :global(html:root[data-theme='dark']) .dock {
+    --dock-bg: #f3f2ef;
+    --dock-ink: #121212;
+    --dock-ink-strong: #121212;
+    --dock-hover: rgb(18 18 18 / 0.05);
+    --dock-on: rgb(18 18 18 / 0.09);
+    --dock-rule: rgb(18 18 18 / 0.14);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1) inset,
+      0 12px 28px -10px rgb(0 0 0 / 0.7);
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .route-board::after {
+    :global(html:root:not([data-theme='light'])) .dock {
+      box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.1) inset,
+        0 12px 28px -10px rgb(0 0 0 / 0.7);
+    }
+  }
+
+  @keyframes dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
       opacity: 1;
+      transform: translateY(0);
     }
   }
 
-  .bar {
+  .group {
     display: flex;
     align-items: center;
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    min-height: 4.25rem;
-  }
-
-  .plate {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--route-lit);
-    text-decoration: none;
-  }
-
-  .plate-name {
-    color: #ffffff;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    font-size: 1.05rem;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
-
-  .stops {
-    margin-left: auto;
-  }
-
-  .stops ol {
-    display: flex;
-    gap: 0.15rem;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
-  .stops a {
-    display: block;
-    padding: 0.5rem 0.7rem;
-    color: var(--route-ghost);
-    font-stretch: 78%;
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: color 0.2s ease;
+  .rule {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin-inline: 4px;
+    background: var(--dock-rule);
   }
 
-  .stops a:hover,
-  .stops a.lit {
-    color: var(--route-lit);
-  }
-
-  .stops a.lit {
-    text-decoration: underline;
-    text-decoration-color: var(--route-accent);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.5em;
-  }
-
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .round {
-    display: grid;
-    place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    border: 1px solid rgb(255 255 255 / 0.28);
-    border-radius: 50%;
-    background: transparent;
-    color: #ffffff;
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
-
-  .round:hover {
-    border-color: var(--route-lit);
-    color: var(--route-lit);
-  }
-
-  .hire {
+  .item {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius);
-    background: var(--route-accent);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 0.92rem;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
     text-decoration: none;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
-  .hire:hover {
-    transform: translateY(-2px);
+  .page {
+    padding-inline: 10px;
   }
 
+  .glyph {
+    display: inline-grid;
+    place-items: center;
+    font-size: 14px;
+  }
+
+  .item:hover {
+    background: var(--dock-hover);
+    color: var(--dock-ink-strong);
+  }
+
+  .item.on {
+    background: var(--dock-on);
+    color: var(--dock-ink-strong);
+  }
+
+  .item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--dock-ink-strong);
+    color: var(--dock-ink-strong);
+  }
+
+  /* Theme switch: show the moon in the day, the sun at night. */
   .sun,
-  :global(:root[data-theme='dark']) .moon {
+  :global(html:root[data-theme='dark']) .moon {
     display: none;
   }
 
-  :global(:root[data-theme='dark']) .sun {
-    display: inline;
+  :global(html:root[data-theme='dark']) .sun {
+    display: inline-grid;
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .moon {
+    :global(html:root:not([data-theme='light'])) .moon {
       display: none;
     }
 
-    :global(:root:not([data-theme='light'])) .sun {
-      display: inline;
+    :global(html:root:not([data-theme='light'])) .sun {
+      display: inline-grid;
     }
   }
 
-  .menu {
-    position: relative;
-    display: none;
-  }
-
-  .menu summary {
-    list-style: none;
-  }
-
-  .menu summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .menu .close,
-  .menu[open] .open {
-    display: none;
-  }
-
-  .menu[open] .close {
-    display: inline;
-  }
-
-  .menu-panel {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 0.75rem);
-    min-width: 13rem;
-    padding: 0.4rem;
-    border-radius: var(--radius);
-    background: var(--route);
-    box-shadow: inset 0 0 0 1px rgb(242 237 230 / 0.18), 0 18px 30px -12px rgb(0 0 0 / 0.6);
-  }
-
-  .menu-panel ol {
-    list-style: none;
-  }
-
-  .menu-panel a {
-    display: block;
-    padding: 0.75rem 0.9rem;
-    color: var(--route-lit);
-    font-stretch: 78%;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-decoration: none;
-    text-transform: uppercase;
-  }
-
-  .menu-panel a:hover {
-    background: rgb(242 237 230 / 0.08);
-  }
-
-  @media (max-width: 980px) {
-    .stops {
-      display: none;
+  @media (max-width: 640px) {
+    .dock {
+      bottom: 20px;
     }
 
-    .controls {
-      margin-left: auto;
+
+  }
+
+  /* Narrow screens: icons only. The labels stay in the page for screen readers. */
+  @media (max-width: 560px) {
+    .page {
+      width: 32px;
+      padding: 0;
     }
 
-    .menu {
-      display: block;
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 
-  @media (max-width: 380px) {
-    .plate-name {
-      display: none;
+  @media (prefers-reduced-motion: reduce) {
+    .dock {
+      animation: none;
+    }
+
+    .item {
+      transition: none;
     }
   }
-
 </style>

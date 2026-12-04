@@ -11,8 +11,10 @@ stack:
   - ECR
   - EFS
   - GitHub Actions
-order: 5
+featured: false
+order: 15
 tags:
+  - api
   - devops
 ---
 

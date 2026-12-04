@@ -20,8 +20,8 @@ stack:
   - Ansible
   - Cloudflare
   - DigitalOcean
-featured: true
-order: 7
+featured: false
+order: 17
 draft: false
 tags:
   - investment

@@ -22,7 +22,7 @@ stack:
   - Bootstrap
   - JavaScript
 featured: true
-order: 4
+order: 2
 tags:
   - publishing
 ---

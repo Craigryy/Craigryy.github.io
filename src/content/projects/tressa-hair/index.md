@@ -20,8 +20,8 @@ stack:
   - Ansible
   - Cloudflare
   - DigitalOcean
-featured: true
-order: 5
+featured: false
+order: 15
 draft: false
 tags:
   - e-commerce

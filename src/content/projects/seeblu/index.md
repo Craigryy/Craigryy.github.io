@@ -20,7 +20,7 @@ stack:
   - Cloudflare Pages
   - DigitalOcean
 featured: true
-order: 1
+order: 3
 draft: false
 tags:
   - social

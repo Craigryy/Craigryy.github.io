@@ -1,15 +1,11 @@
 ---
 // Every page: the <head> Google and link previews read, the header and the footer.
-import { Font } from 'astro:assets';
+
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import profile from '../data/profile.json';
 import { url, absolute } from '../lib/url.js';
-import Icon from '../components/Icon.astro';
-import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
-import { whatsappLink } from '../lib/whatsapp.js';
-const chat = whatsappLink('Hi Craig Digital, I would like a website built.');
 
 const {
   title = profile.seo.title,
@@ -55,13 +51,13 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
     <meta name="twitter:card" content="summary_large_image" />
     {twitterHandle && <meta name="twitter:creator" content={`@${twitterHandle}`} />}
 
-    <meta name="theme-color" content="#1b1a1c" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={url('favicon.ico')} sizes="any" />
     <link rel="apple-touch-icon" href={url('logo192.png')} />
     <link rel="manifest" href={url('manifest.json')} />
     <link rel="sitemap" href={url('sitemap.xml')} />
 
-    <Font cssVariable="--font-sans" preload />
+    <link rel="preload" href={url("fonts/geist.ttf")} as="font" type="font/ttf" crossorigin />
 
     <!-- Light or dark: the visitor's choice if they picked one, otherwise their device setting. Runs before the page
          paints so it never flashes the wrong colours. -->
@@ -69,7 +65,7 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
       (() => {
         let theme;
         try { theme = localStorage.getItem('theme'); } catch {}
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.theme = theme === 'light' || theme === 'dark' ? theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
@@ -85,33 +81,17 @@ const jsonLd = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
           <slot />
         </main>
         <SiteFooter />
-        {chat && (
-          <a class="wa-float" href={chat} target="_blank" rel="noopener" aria-label="Chat with Craig Digital on WhatsApp"><Icon icon={faWhatsapp} /></a>
-        )}
+
       </>
     )}
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-ready');
+        const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+        }), { threshold: .06 });
+        document.querySelectorAll('[data-reveal]').forEach(element => observer.observe(element));
+      }
+    </script>
   </body>
 </html>
-
-<style>
-  .wa-float {
-    position: fixed;
-    right: 1.1rem;
-    bottom: 1.1rem;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    width: 3.6rem;
-    height: 3.6rem;
-    border-radius: 50%;
-    background: #1fa855;
-    color: #fff;
-    font-size: 1.9rem;
-    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45);
-    transition: transform 0.2s ease;
-  }
-
-  .wa-float:hover {
-    transform: scale(1.06);
-  }
-</style>

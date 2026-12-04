@@ -11,8 +11,10 @@ stack:
   - SQLAlchemy
   - PostgreSQL
   - Bootstrap
-order: 6
+featured: false
+order: 16
 tags:
+  - api
   - web-app
 ---
 

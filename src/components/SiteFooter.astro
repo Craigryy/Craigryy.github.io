@@ -1,122 +1,85 @@
 ---
-// The footer: the name, the socials, and how the site is built.
-import Icon from './Icon.astro';
-import AstroLogo from './AstroLogo.astro';
+// The footer: copyright on the left, ways to reach me on the right. The bottom padding leaves room for the dock.
 import profile from '../data/profile.json';
-import { socialIcon } from '../lib/socials.js';
-import { url } from '../lib/url.js';
 
 const year = new Date().getFullYear();
+const name = profile.displayName || profile.name;
+const find = (...networks: string[]) => profile.socials.find((s) => networks.includes(s.network));
+const x = find('x', 'twitter');
+const linkedin = find('linkedin');
+
+const links = [
+  profile.email && { href: `mailto:${profile.email}`, label: 'Email', external: false },
+  x && { href: x.url, label: 'X', external: true },
+  linkedin && { href: linkedin.url, label: 'LinkedIn', external: true },
+].filter(Boolean) as { href: string; label: string; external: boolean }[];
 ---
 <footer class="site-footer">
-  <div class="container top">
-    <div class="who">
-      <p class="name">{(profile.displayName || profile.name)}</p>
-      <p>{profile.role}</p>
-    </div>
-    <ul class="socials">
-      {profile.socials.map((social) => (
-        <li>
-          <a href={social.url} target="_blank" rel="noopener me" aria-label={social.label}>
-            <Icon icon={socialIcon(social.network)} />
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-  <div class="container bottom">
-    <p>© {year} {(profile.displayName || profile.name)}</p>
-    <p class="built">
-      <a href="https://astro.build" target="_blank" rel="noopener">Built with <AstroLogo /> Astro</a>
-      <span aria-hidden="true">·</span>
-      <span>Hosted on GitHub Pages</span>
-      <span aria-hidden="true">·</span>
-      <a href={url('about/#colophon')}>How this site works</a>
-    </p>
+  <div class="container row">
+    <p class="copy">© {year} {name}</p>
+    {links.length > 0 && (
+      <ul class="links" aria-label="Contact">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener me' : undefined}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
 </footer>
 
 <style>
   .site-footer {
-    padding-block: clamp(2.5rem, 6vw, 3.5rem) 2rem;
+    margin-top: clamp(3rem, 8vw, 5rem);
+    padding-bottom: 134px;
+    border-top: 1px solid var(--ground-rule);
     color: var(--ground-muted);
-    font-size: 0.94rem;
+    font-size: 0.875rem;
   }
 
-  .top {
+  .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.5rem 2rem;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.5rem;
   }
 
-  .who {
-    flex: 1;
-    min-width: 14rem;
+  .copy {
+    margin: 0;
   }
 
-  .name {
-    color: var(--ground-ink);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    font-size: 1.35rem;
-  }
-
-  .socials {
+  .links {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
-  .socials a {
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border: 2px solid var(--ground-ink);
-    border-radius: 50%;
+  .links a {
+    color: var(--ground-muted);
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+  }
+
+  .links a:hover {
     color: var(--ground-ink);
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .socials a:hover {
-    background: var(--ground-ink);
-    color: var(--ground);
-    transform: translateY(-2px);
-  }
-
-  .bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-    margin-top: 2rem;
-    padding-top: 1.25rem;
-    border-top: 2px solid var(--ground-rule);
-  }
-
-  .built {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.6rem;
-  }
-
-  .built a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--ground-ink);
-    font-weight: 600;
     text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
-  .built a:hover {
-    text-decoration-color: var(--shade);
+  .links a:focus-visible {
+    color: var(--ground-ink);
   }
 
-  .built :global(.astro-logo) {
-    width: 0.8rem;
-    height: auto;
+  @media (prefers-reduced-motion: reduce) {
+    .links a {
+      transition: none;
+    }
   }
 </style>

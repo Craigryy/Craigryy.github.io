@@ -7,6 +7,7 @@ period: Nov 2026 – Present
 url: https://accttechs.com
 image: cover.png
 alt: AcctTechs home page, "Find the digital account you need"
+video: work/accttechs.mp4
 stack:
   - Django
   - Wagtail
@@ -26,7 +27,7 @@ review:
   name: Daniel
   role: Owner, AcctTechs
 featured: true
-order: 3
+order: 0
 draft: false
 tags:
   - e-commerce

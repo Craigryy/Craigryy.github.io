@@ -21,7 +21,7 @@ stack:
   - Paystack
   - DigitalOcean
 featured: true
-order: 2
+order: 1
 draft: false
 tags:
   - marketplace
